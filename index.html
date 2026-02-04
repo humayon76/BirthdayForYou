@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Celestial Journey</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Quicksand', sans-serif;}
+body{
+  min-height:100vh;
+  background:#020205;
+  overflow:hidden;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  color:#fff;
+  perspective: 1000px;
+  transition: background 2s ease;
+}
+
+.stars {
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background: radial-gradient(circle at center, #1a0b2e 0%, #020205 100%);
+  z-index: 0;
+}
+
+.topText{
+  position:fixed;
+  top:40px;
+  width:100%;
+  text-align:center;
+  font-size:1.4rem;
+  font-weight: 300;
+  color:rgba(255,182,193,0.8);
+  z-index:10;
+  letter-spacing: 5px;
+  text-transform: uppercase;
+  transition: 1s;
+}
+
+.card{
+  width:92%;
+  max-width:460px;
+  background:rgba(255,255,255,0.03);
+  backdrop-filter:blur(35px);
+  -webkit-backdrop-filter:blur(35px);
+  border-radius:50px;
+  padding:50px 30px;
+  text-align:center;
+  box-shadow:0 0 80px rgba(138, 43, 226, 0.2);
+  border: 1px solid rgba(255,255,255,0.08);
+  z-index:5;
+  transition: 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+#text{
+  font-size:1.1rem; 
+  margin-bottom:30px;
+  line-height:1.8;
+  color: #f8f8f8;
+  white-space: pre-line;
+}
+
+input{
+  width: 100%;
+  padding: 18px;
+  border-radius: 25px;
+  border: 1px solid rgba(255,255,255,0.1);
+  background: rgba(255,255,255,0.05);
+  color: #ff9eb5;
+  font-size: 18px;
+  margin-bottom: 25px;
+  outline: none;
+  text-align: center;
+}
+
+button{
+  padding:16px 45px;
+  border:none;
+  border-radius:50px;
+  background: linear-gradient(135deg,#6a11cb,#ff4d6d);
+  color:#fff;
+  font-size:16px;
+  font-weight: 700;
+  cursor:pointer;
+  transition: 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+button:hover{ transform: scale(1.1); box-shadow: 0 0 30px rgba(255, 77, 109, 0.5); }
+
+/* Celebration Effects */
+.celebration-name {
+  font-size: 2.8rem;
+  font-weight: 800;
+  background: linear-gradient(to right, #fff, #ffd700, #ff4d6d);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  display: block;
+  margin-top: 10px;
+  text-shadow: 0 0 30px rgba(255,215,0,0.6);
+  animation: pulseName 2s infinite ease-in-out;
+}
+
+@keyframes pulseName {
+  0%, 100% { transform: scale(1); filter: brightness(1); }
+  50% { transform: scale(1.05); filter: brightness(1.3); }
+}
+
+.confetti, .heart {
+  position: absolute;
+  pointer-events: none;
+  z-index: 6;
+}
+
+@keyframes fall {
+  0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+}
+
+.bubble {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.2);
+  cursor: pointer;
+  z-index: 2;
+  animation: floatUp 10s linear infinite;
+}
+
+@keyframes floatUp { from { transform: translateY(110vh); } to { transform: translateY(-20vh); } }
+
+</style>
+</head>
+<body>
+
+<div class="stars"></div>
+<div class="topText" id="topText">Connecting with the Stars...</div>
+
+<div class="card" id="mainCard">
+  <p id="text"></p>
+  <div id="extra"></div>
+  <div id="buttons"></div>
+</div>
+
+<script>
+let step = 0;
+let userName = "";
+
+const steps = [
+  {q: "Welcome to this magical space. I’ve been waiting for you. May I know your name?", type: "input", btn: "Enter the Magic"},
+  {q: "Scanning the vibrations of your soul, [Name]... Almost there.", type: "loader", btn: "Wait..."},
+  {q: "[Name], the universe says you are a rare gem. Someone who brings light to even the darkest days.", type: "msg", btn: "Is there a message?"},
+  {q: "শুভ জন্মদিন, [Name]! 🎂✨\n\nতোমার জীবন হোক বসন্তের ফুলের মতো সতেজ আর শরতের আকাশের মতো নির্মল। আজ শুধু তোমার দিন নয়, আজ তোমার এই পৃথিবীতে আগমনের আনন্দ উদযাপনের দিন।", type: "msg", btn: "Feel the Magic"},
+  {q: "জানেন [Name], পৃথিবীর সব কোলাহলের মাঝে তোমার অস্তিত্বই এক অদ্ভুত প্রশান্তি। তোমার স্বপ্নগুলো নীল আকাশে ডানা মেলুক, আর প্রতিটি স্বপ্ন বাস্তবে রূপ পাক।", type: "bubbleStage", btn: "Pop the Joy!"},
+  {q: "[Name], তুমি কি তৈরি তোমার জীবনের সবচেয়ে সুন্দর ভার্চুয়াল সেলিব্রেশন দেখতে?", type: "preEnd", btn: "Yes, I am! 💖"},
+  {q: "Happy Birthday To Our Superstar,", type: "celebrate", btn: "Start Again ❤️"}
+];
+
+function typeWriter(text, i, cb) {
+  if (i < text.length) {
+    document.getElementById("text").innerHTML = text.substring(0, i + 1);
+    setTimeout(() => typeWriter(text, i + 1, cb), 40);
+  } else if (cb) cb();
+}
+
+function showStep(){
+  const extra = document.getElementById("extra");
+  const buttons = document.getElementById("buttons");
+  const text = document.getElementById("text");
+  const topText = document.getElementById("topText");
+  const card = document.getElementById("mainCard");
+
+  extra.innerHTML = "";
+  buttons.innerHTML = "";
+  
+  let current = steps[step];
+  let msg = current.q.replace(/\[Name\]/g, userName);
+
+  typeWriter(msg, 0, () => {
+    if(current.type === "input") {
+      const input = document.createElement("input");
+      input.placeholder = "Your name here...";
+      extra.appendChild(input);
+      buttons.appendChild(createBtn(current.btn, () => {
+        if(!input.value) return;
+        userName = input.value;
+        topText.innerText = "Soul Detected: " + userName;
+        step++; showStep();
+      }));
+    } 
+    else if(current.type === "loader") {
+        setTimeout(() => { step++; showStep(); }, 2500);
+    }
+    else if(current.type === "bubbleStage") {
+        createBubbles();
+        buttons.appendChild(createBtn(current.btn, () => { step++; showStep(); }));
+    }
+    else if(current.type === "celebrate") {
+        topText.innerText = "YOU ARE LOVED ❤️";
+        topText.style.color = "#ffd700";
+        card.style.background = "rgba(255, 77, 109, 0.15)";
+        card.style.boxShadow = "0 0 100px rgba(255, 77, 109, 0.4)";
+        
+        const nameDisplay = document.createElement("span");
+        nameDisplay.className = "celebration-name";
+        nameDisplay.innerText = userName + "! ✨";
+        extra.appendChild(nameDisplay);
+        
+        startCelebration();
+        buttons.appendChild(createBtn(current.btn, () => location.reload()));
+    }
+    else {
+      buttons.appendChild(createBtn(current.btn, () => { step++; showStep(); }));
+    }
+  });
+}
+
+function createBtn(txt, fn) {
+    const btn = document.createElement("button");
+    btn.innerText = txt;
+    btn.onclick = fn;
+    return btn;
+}
+
+function createBubbles() {
+    for(let i=0; i<12; i++) {
+        const b = document.createElement("div");
+        b.className = "bubble";
+        const size = Math.random() * 40 + 20 + "px";
+        b.style.width = size; b.style.height = size;
+        b.style.left = Math.random() * 90 + "vw";
+        b.style.animationDelay = Math.random() * 5 + "s";
+        b.onclick = () => { b.style.opacity = "0"; setTimeout(() => b.remove(), 200); };
+        document.body.appendChild(b);
+    }
+}
+
+function startCelebration() {
+    setInterval(createConfetti, 250);
+    setInterval(createHeart, 600);
+}
+
+function createConfetti() {
+    const c = document.createElement("div");
+    c.className = "confetti";
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.width = Math.random() * 8 + 5 + "px";
+    c.style.height = c.style.width;
+    c.style.backgroundColor = `hsl(${Math.random() * 360}, 100%, 70%)`;
+    c.style.animation = `fall ${Math.random() * 2 + 2}s linear forwards`;
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 4000);
+}
+
+function createHeart() {
+    const h = document.createElement("div");
+    h.className = "heart";
+    h.innerText = "❤️";
+    h.style.left = Math.random() * 100 + "vw";
+    h.style.fontSize = Math.random() * 20 + 15 + "px";
+    h.style.animation = `fall ${Math.random() * 3 + 3}s linear forwards`;
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 5000);
+}
+
+showStep();
+</script>
+</body>
+  </html>
